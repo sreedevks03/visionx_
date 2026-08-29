@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisionX - Intelligent Wi-Fi Monitoring and Network Security Analyzer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================
+           1. DYNAMIC COLOR THEMES & CUSTOM VARIABLES
+           ========================================== */
+        :root {
+            /* Palette Variables */
+            --primary: #8b5cf6;
+            --primary-rgb: 139, 92, 246;
+            --primary-hover: #7c3aed;
+            --primary-glow: rgba(var(--primary-rgb), 0.35);
+            --secondary: #06b6d4;
+
+            /* Base Theme Colors */
+            --bg-main: #030712;
+            --sidebar-bg: #070d19;
+            --sidebar-hover: #111a2e;
+            --card-bg: rgba(15, 23, 42, 0.45);
+            --card-hover: rgba(20, 30, 55, 0.65);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-border-glow: rgba(var(--primary-rgb), 0.5);
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-subtle: #64748b;
+            
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --accent-pink: #ec4899;
+            
+            /* Status Accents */
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.2);
+            --warning: #f59e0b;
+            --warning-glow: rgba(245, 158, 11, 0.2);
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.2);
+            --info: #38bdf8;
+            --info-glow: rgba(56, 189, 248, 0.2);
+            
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background Grid */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(var(--primary-rgb), 0.12) 0%, transparent 65%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            z-index: 0;
+            pointer-events: none;
+            transition: background 0.6s var(--ease-smooth);
+        }
+
+        /* CUSTOM SCROLLBAR */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        /* ==========================================
+           2. INTRO SPLASH SCREEN
+           ========================================== */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            background: #02040a;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeOutSplash 0.8s var(--ease-smooth) 3.2s forwards;
+        }
+
+        .splash-logo-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .logo-aura {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: rgba(var(--primary-rgb), 0.5);
+            border-radius: 50%;
+            filter: blur(45px);
+            animation: pulseAura 2s infinite alternate ease-in-out;
+        }
+
+        .splash-logo {
+            width: 110px;
+            height: 110px;
+            stroke: var(--primary);
+            stroke-dasharray: 500;
+            stroke-dashoffset: 500;
+            filter: drop-shadow(0 0 20px rgba(var(--primary-rgb), 0.8));
+            animation: drawVisionX 2.2s var(--ease-smooth) forwards;
+        }
+
+        .splash-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            margin-top: 1.5rem;
+            background: linear-gradient(135deg, #ffffff 30%, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: revealText 1s var(--ease-smooth) 1.2s forwards;
+        }
+
+        .splash-subtitle {
+            font-size: 0.85rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--text-subtle);
+            margin-top: 0.5rem;
+            opacity: 0;
+            animation: revealText 1s var(--ease-smooth) 1.6s forwards;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 270px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--card-border);
+            padding: 24px 16px;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            margin-bottom: 28px;
+            cursor: pointer;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 10px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px var(--primary-glow);
+            transition: var(--transition);
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #ffffff, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-badge {
+            font-size: 9px;
+            font-weight: 700;
+            background: rgba(var(--primary-rgb), 0.2);
+            color: var(--primary);
+            border: 1px solid rgba(var(--primary-rgb), 0.4);
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-subtle);
+            font-weight: 700;
+            padding: 0 16px 8px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 20px;
+        }
+
+        .sidebar li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 16px;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .sidebar li svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            transition: var(--transition);
+        }
+
+        .sidebar li:hover {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+
+        .sidebar li:hover svg {
+            transform: translateX(2px);
+            color: var(--primary);
+        }
+
+        .sidebar li.active {
+            background: linear-gradient(90deg, rgba(var(--primary-rgb), 0.2), transparent);
+            color: #ffffff;
+            font-weight: 600;
+            border-left: 3px solid var(--primary);
+        }
+
+        .sidebar li.active svg {
+            color: var(--primary);
+        }
+
+        .sidebar-agent-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .agent-status-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .main {
+            margin-left: 270px;
+            width: calc(100% - 270px);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeInContent 1s var(--ease-smooth) 3.6s forwards;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            height: 75px;
+            background: rgba(7, 13, 25, 0.75);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 32px;
+            border-bottom: 1px solid var(--card-border);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .navbar-title-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar h2 {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.3px;
+        }
+
+        .quick-status-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--success);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Mode Switcher Styling */
+        .role-switcher {
+            display: flex;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 3px;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+        }
+
+        .role-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 5px 14px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: none;
+            transition: var(--transition);
+        }
+
+        .role-btn:hover {
+            color: white;
+            transform: none;
+            filter: none;
+            box-shadow: none;
+        }
+
+        .role-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            box-shadow: 0 2px 10px var(--primary-glow);
+        }
+
+        .auto-agent-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #334155;
+            transition: .3s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px; width: 14px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(16px); }
+
+        .user-panel {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-left: 16px;
+            border-left: 1px solid var(--card-border);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 14px;
+            border: 2px solid rgba(255,255,255,0.1);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* --- VIEWS CONTROLLER --- */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            padding-bottom: 40px;
+        }
+        
+        .view-section.active-view { display: block; }
+
+        /* --- METRICS CARDS & SPOTLIGHT --- */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+            padding: 28px 32px 10px;
+            perspective: 1000px;
+        }
+
+        .card, .box {
+            position: relative;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(16px);
+            transform-style: preserve-3d;
+            transition: border-color 0.4s, box-shadow 0.4s, transform 0.15s ease-out;
+            overflow: hidden;
+        }
+
+        .card::before, .box::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(var(--primary-rgb), 0.18),
+                transparent 40%
+            );
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .card:hover::before, .box:hover::before { opacity: 1; }
+
+        .card {
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            border-color: rgba(var(--primary-rgb), 0.5);
+            box-shadow: 0 15px 35px -10px rgba(var(--primary-rgb), 0.3);
+        }
+
+        .card-info { position: relative; z-index: 2; }
+
+        .card-info h3 {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .card-info span {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .card-subtext {
+            font-size: 11px;
+            color: var(--text-subtle);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .card-icon {
+            position: relative;
+            z-index: 2;
+            background: rgba(var(--primary-rgb), 0.1);
+            color: var(--primary);
+            padding: 14px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- GRID CONTAINER --- */
+        .container {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 24px;
+            padding: 20px 32px 32px;
+            perspective: 1000px;
+        }
+
+        .box {
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .box h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #f1f5f9;
+            position: relative;
+            z-index: 2;
+        }
+
+        .box-title-text {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- FORMS --- */
+        .input-group { margin-bottom: 16px; position: relative; z-index: 2; }
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            background: rgba(5, 8, 14, 0.7);
+            border: 1px solid var(--card-border);
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            color: white;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        /* --- TABLES --- */
+        .table-wrapper {
+            position: relative;
+            z-index: 2;
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--card-border);
+            background: rgba(5, 8, 14, 0.6);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13.5px;
+        }
+
+        table th {
+            background: rgba(13, 21, 36, 0.8);
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--card-border);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--card-border);
+            color: #cbd5e1;
+        }
+
+        table tr:last-child td { border-bottom: none; }
+        table tr:hover td { background: rgba(255,255,255,0.03); }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .badge-ok { background: var(--success-glow); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-warning { background: var(--warning-glow); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge-error { background: var(--danger-glow); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+        /* --- TERMINAL & LOGS --- */
+        .ai-log-terminal {
+            position: relative;
+            z-index: 2;
+            background: rgba(3, 6, 12, 0.85);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            min-height: 180px;
+            max-height: 280px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ai-log {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.5;
+            color: #94a3b8;
+            word-break: break-word;
+        }
+
+        .ai-log .time { color: var(--text-subtle); font-size: 11px; white-space: nowrap; }
+
+        /* --- CHAT ENGINE --- */
+        .agent-chat-container {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            height: 480px;
+            background: rgba(5, 8, 14, 0.8);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .agent-chat-messages {
+            flex: 1;
+            padding: 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .chat-bubble {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            line-height: 1.5;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .chat-bubble.agent {
+            background: rgba(17, 26, 46, 0.9);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #e2e8f0;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .chat-bubble.user {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .chat-bubble-header {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .agent-chat-input-area {
+            padding: 12px;
+            background: rgba(13, 21, 36, 0.9);
+            border-top: 1px solid var(--card-border);
+            display: flex;
+            gap: 10px;
+        }
+
+        .agent-chat-input-area input {
+            flex: 1;
+            background: rgba(6, 10, 18, 0.8);
+            border: 1px solid var(--card-border);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            color: white;
+            font-size: 13.5px;
+        }
+
+        .agent-chat-input-area input:focus { outline: none; border-color: var(--primary); }
+
+        /* --- ALERTS --- */
+        .alert-feed {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .alert-item {
+            background: rgba(245, 158, 11, 0.06);
+            border-left: 4px solid var(--warning);
+            padding: 12px 16px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: #fcd34d;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: var(--transition);
+        }
+
+        .alert-item.danger {
+            background: rgba(239, 68, 68, 0.06);
+            border-left-color: var(--danger);
+            color: #fca5a5;
+        }
+
+        .alert-item:hover { transform: translateX(3px); }
+
+        .clear-btn {
+            background: transparent;
+            border: 1px solid currentColor;
+            padding: 3px 10px;
+            font-size: 11px;
+            box-shadow: none;
+            border-radius: 4px;
+            cursor: pointer;
+            color: inherit;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .clear-btn:hover { background: rgba(255,255,255,0.1); transform: none; box-shadow: none; }
+
+        /* --- BUTTONS --- */
+        .btn-panel {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            gap: 12px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        button:hover { 
+            transform: translateY(-2px); 
+            filter: brightness(1.15);
+            box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.5); 
+        }
+
+        button:disabled { 
+            background: #334155 !important; 
+            color: var(--text-muted); 
+            cursor: not-allowed; 
+            transform: none !important; 
+            box-shadow: none !important;
+        }
+
+        .secondary-btn { 
+            background: rgba(30, 41, 59, 0.8); 
+            border: 1px solid var(--card-border); 
+            box-shadow: none; 
+        }
+
+        .secondary-btn:hover { background: rgba(51, 65, 85, 0.9); box-shadow: none; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+        /* --- CANVAS --- */
+        canvas {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            border-radius: var(--radius-md);
+            background: rgba(3, 6, 12, 0.8);
+            border: 1px solid var(--card-border);
+            display: block;
+        }
+
+        /* --- FLOATING AI WIDGET --- */
+        .floating-agent-widget {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .floating-agent-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px var(--primary-glow);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .floating-agent-btn:hover { transform: scale(1.08) rotate(5deg); }
+
+        .floating-agent-btn .pulse-ring {
+            position: absolute;
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            animation: ringPulse 2s infinite;
+        }
+
+        .floating-agent-popover {
+            width: 360px;
+            height: 480px;
+            background: rgba(13, 21, 36, 0.95);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            margin-bottom: 16px;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Mode Permission Styles */
+        body.guest-mode .admin-only {
+            display: none !important;
+        }
+
+        body.guest-mode .admin-disabled {
+            opacity: 0.5;
+            pointer-events: none !important;
+        }
+
+        /* KEYFRAMES & ANIMATIONS */
+        @keyframes drawVisionX {
+            0% { stroke-dashoffset: 500; opacity: 0; }
+            20% { opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 1; }
+        }
+
+        @keyframes pulseAura {
+            0% { transform: scale(0.9); opacity: 0.3; }
+            100% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        @keyframes revealText { to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOutSplash { to { opacity: 0; visibility: hidden; } }
+        @keyframes fadeInContent { to { opacity: 1; } }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        @keyframes ringPulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media(max-width: 1024px) { .container { grid-template-columns: 1fr; } }
+        @media(max-width: 768px) { 
+            .sidebar { display: none; } 
+            .main { margin-left: 0; width: 100%; } 
+            .cards { padding: 16px 16px 0; } 
+            .container { padding: 16px; } 
+            .floating-agent-popover { width: calc(100vw - 32px); right: 0; }
+        }
+    </style>
+</head>
+<body class="admin-mode">
+
+    <div class="bg-grid"></div>
+
+    <div id="splash-screen">
+        <div class="splash-logo-wrapper">
+            <div class="logo-aura"></div>
+            <svg class="splash-logo" viewBox="0 0 100 100" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="50,10 85,30 85,70 50,90 15,70 15,30" />
+                <path d="M35,35 L65,65" />
+                <path d="M65,35 L35,65" />
+            </svg>
+            <h1 class="splash-title">VisionX</h1>
+            <p class="splash-subtitle">Autonomous AI Intelligence Platform</p>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div>
+            <div class="logo-container" onclick="switchToView('view-dashboard')">
+                <div class="logo-icon">
+                    <svg width="22" height="22" viewBox="0 0 100 100" fill="none" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="50,10 85,30 85,70 50,90 15,70 15,30" />
+                        <path d="M35,35 L65,65" />
+                        <path d="M65,35 L35,65" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="logo-text">VisionX</div>
+                    <span class="logo-badge">Autonomous AI</span>
+                </div>
+            </div>
+
+            <div class="sidebar-menu-title">Main Navigation</div>
+            <ul id="sidebar-menu">
+                <li class="active" data-target="view-dashboard">
+                    <svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    Dashboard
+                </li>
+                <li data-target="view-ai-agent">
+                    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 7.54 16.59c-.44.5-.35 1.27.14 1.71a1.25 1.25 0 0 0 1.71-.14A12.5 12.5 0 1 0 2 12c0 1.2.18 2.4.52 3.53a1.25 1.25 0 0 0 2.4-.72A10 10 0 0 1 12 2z"/><circle cx="12" cy="12" r="3"/></svg>
+                    AI Agent Workspace
+                </li>
+                <li data-target="view-topology">
+                    <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
+                    Live Topology Map
+                </li>
+                <li data-target="view-monitor">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2 2-2 2-2 2"/><path d="M12 12m-1 0a1 1 0 1 0 2 0 1 1 0 1 0-2 0"/></svg>
+                    Traffic Interceptor
+                </li>
+                <li data-target="view-devices">
+                    <svg viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="3" rx="2"/><path d="M12 15v4M6 21h12"/></svg>
+                    Hardware Nodes
+                </li>
+                <li data-target="view-analytics">
+                    <svg viewBox="0 0 24 24"><path d="M3 3v18h18M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+                    Analytics & Telemetry
+                </li>
+                <li data-target="view-alerts">
+                    <svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+                    Security & Alerts
+                </li>
+                <li data-target="view-router-admin" class="admin-only">
+                    <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+                    Smart Router Admin
+                </li>
+                <li data-target="view-settings" class="admin-only">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    Engine Settings
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-agent-card">
+            <div class="agent-status-header">
+                <span style="font-size:12px; font-weight:700; color:var(--text-main); display:flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    Agent Nova AI
+                </span>
+                <span class="pulse-dot" id="agent-status-dot"></span>
+            </div>
+            <p style="font-size:11px; color:var(--text-subtle); line-height:1.4;" id="agent-status-text">
+                Real-time active telemetry engine attached.
+            </p>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="navbar">
+            <div class="navbar-title-container">
+                <h2 id="navbar-title">VisionX - Intelligent Autonomous Network Control</h2>
+                <div class="quick-status-pill">
+                    <span style="width:6px; height:6px; border-radius:50%; background:currentColor;"></span>
+                    Telemetry Operational
+                </div>
+            </div>
+
+            <div class="navbar-actions">
+                <div class="role-switcher">
+                    <button class="role-btn active" id="btn-role-admin" onclick="setUserRole('admin')">Admin Mode</button>
+                    <button class="role-btn" id="btn-role-guest" onclick="setUserRole('guest')">Guest Mode</button>
+                </div>
+
+                <div class="auto-agent-toggle admin-only">
+                    <span style="font-weight:600; color:var(--text-muted); font-size:12px;">Autonomous Healing</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-autonomous-agent" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="user-panel">
+                    <div style="text-align:right;">
+                        <div style="font-size:13px; font-weight:700; color:white;" id="user-display-name">Admin Engineer</div>
+                        <div style="font-size:11px; color:var(--text-subtle);" id="user-display-role">Senior Infra Matrix</div>
+                    </div>
+                    <div class="user-avatar" id="user-display-avatar">VX</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cards">
+            <div class="card">
+                <div class="card-info">
+                    <h3>Network Integrity</h3>
+                    <span id="metric-health">98.4%</span>
+                    <div class="card-subtext" style="color:var(--success)">▲ +0.4% optimal routing</div>
+                </div>
+                <div class="card-icon" style="background: var(--success-glow); color: var(--success);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+            </div>
+            <div class="card">
+                <div class="card-info">
+                    <h3>Active Hardware</h3>
+                    <span id="metric-devices">147 Nodes</span>
+                    <div class="card-subtext">All core rings linked</div>
+                </div>
+                <div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="12" x="3" y="4" rx="2" ry="2"/><line x1="6" x2="6.01" y1="20" y2="20"/><line x1="10" x2="10.01" y1="20" y2="20"/></svg></div>
+            </div>
+            <div class="card">
+                <div class="card-info">
+                    <h3>Threat Anomalies</h3>
+                    <span id="metric-issues" style="color: var(--warning)">02 Threats</span>
+                    <div class="card-subtext" style="color:var(--warning)">Auto-isolation standby</div>
+                </div>
+                <div class="card-icon" style="background: var(--warning-glow); color: var(--warning)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+            </div>
+            <div class="card">
+                <div class="card-info">
+                    <h3>Bandwidth Throughput</h3>
+                    <span id="metric-bandwidth">72.4 GB/s</span>
+                    <div class="card-subtext">Peak 100 GB/s link limit</div>
+                </div>
+                <div class="card-icon" style="background: var(--info-glow); color: var(--info)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            </div>
+        </div>
+
+        <div id="view-dashboard" class="view-section active-view">
+            <div class="container">
+                <div class="left-col">
+                    <div class="box">
+                        <h3>
+                            <span class="box-title-text">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+                                Primary Cluster Infrastructure
+                            </span>
+                            <button class="secondary-btn btn-sm admin-only" onclick="triggerManualScan()">Scan Subnets</button>
+                        </h3>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr><th>Node Device</th><th>IP Address</th><th>Status</th><th>Latency</th><th>Actions</th></tr>
+                                </thead>
+                                <tbody id="dashboard-table-body">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="box">
+                        <h3>
+                            <span class="box-title-text">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--secondary)" stroke-width="2"><path d="M3 3v18h18"/></svg>
+                                Real-Time Network Bandwidth Dynamics
+                            </span>
+                            <span style="font-size:12px; color:var(--secondary); font-weight:normal;" id="live-fps-counter">60 FPS Telemetry</span>
+                        </h3>
+                        <canvas id="throughputCanvas" height="160"></canvas>
+                    </div>
+                </div>
+
+                <div class="right-col">
+                    <div class="box">
+                        <h3>
+                            <span class="box-title-text">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-pink)" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+                                Agent Reasoning Terminal
+                            </span>
+                        </h3>
+                        <div class="ai-log-terminal" id="ai-dashboard-terminal">
+                            <div class="ai-log">
+                                <span class="time">[INIT]</span>
+                                <span>🤖 <b>Agent Nova:</b> Neural engine connected to cluster gateway. Autonomous self-healing enabled.</span>
+                            </div>
+                        </div>
+                        <div class="btn-panel admin-only">
+                            <button id="btn-agent-full-diag" style="width:100%; justify-content:center;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/></svg>
+                                Execute Full System Diagnostics
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="box">
+                        <h3>Live Incident & Threat Feed</h3>
+                        <div class="alert-feed" id="dashboard-alert-feed">
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-ai-agent" class="view-section">
+            <div class="container" style="grid-template-columns: 1.2fr 1fr;">
+                <div class="box">
+                    <h3>
+                        <span class="box-title-text">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-purple)" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            Real-Time Autonomous AI Agent Interface
+                        </span>
+                    </h3>
+                    
+                    <div class="agent-chat-container">
+                        <div class="agent-chat-messages" id="workspace-agent-chat">
+                            <div class="chat-bubble agent">
+                                <div class="chat-bubble-header">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/></svg>
+                                    Agent Nova
+                                </div>
+                                Hello! I am your real-time network agent. Ask me to perform network diagnostics, inspect threat vectors, tune buffer sizes, or simulate cluster failures.
+                            </div>
+                        </div>
+                        <form class="agent-chat-input-area" id="workspace-agent-form">
+                            <input type="text" id="workspace-agent-input" placeholder="Type an instruction e.g. 'run diagnostic', 'heal network', 'status'..." autocomplete="off">
+                            <button type="submit">Send</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="box">
+                    <h3>Agent Simulation Incident Lab</h3>
+                    <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px; line-height:1.5;">
+                        Inject security scenarios into VisionX telemetry to observe Agent Nova's real-time reasoning and remediation.
+                    </p>
+                    
+                    <div class="input-group admin-disabled">
+                        <label>Select Anomaly Scenario</label>
+                        <select id="agent-incident-select">
+                            <option value="ddos">Imminent SYN Flood / DDoS Attack Vector</option>
+                            <option value="dns">Primary DNS Resolver Upstream Timeout</option>
+                            <option value="jitter">Switch Trunk Optical Linecard Jitter</option>
+                            <option value="unauthorized">Unauthorized Subnet MAC Spoofing Attempt</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-panel admin-only" style="margin-bottom:24px;">
+                        <button id="btn-inject-scenario" style="width:100%; justify-content:center;">Inject Scenario & Observe Remediation</button>
+                    </div>
+
+                    <h3>Agent Quick Commands</h3>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <button class="secondary-btn btn-sm" onclick="sendQuickAgentMsg('Give me system status summary')">📊 Status Summary</button>
+                        <button class="secondary-btn btn-sm admin-only" onclick="sendQuickAgentMsg('Fix all network alerts')">🔧 Heal All Issues</button>
+                        <button class="secondary-btn btn-sm admin-only" onclick="sendQuickAgentMsg('Clear active threats')">🛡️ Clear Threats</button>
+                        <button class="secondary-btn btn-sm admin-only" onclick="sendQuickAgentMsg('Optimize bandwidth routing')">⚡ Optimize Bandwidth</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-topology" class="view-section">
+            <div class="container" style="grid-template-columns: 1fr;">
+                <div class="box">
+                    <h3>
+                        <span class="box-title-text">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                            Interactive Network Infrastructure Mesh Topology
+                        </span>
+                        <span style="font-size:12px; color:var(--text-muted);">Click any node to inspect telemetry metrics</span>
+                    </h3>
+                    <canvas id="topologyCanvas" height="420"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-monitor" class="view-section">
+            <div class="container" style="grid-template-columns: 1.2fr 1fr;">
+                <div class="box">
+                    <h3>Live Packet Stream Interceptor</h3>
+                    <div class="ai-log-terminal" id="traffic-stream" style="height: 320px; font-size:12px; color:#34d399;">
+                        </div>
+                    <div class="btn-panel">
+                        <button id="btn-toggle-traffic">Pause Interceptor Stream</button>
+                        <button class="secondary-btn" id="btn-clear-traffic">Flush Terminal Logs</button>
+                    </div>
+                </div>
+                
+                <div class="box">
+                    <h3>Interception Filtering Rules</h3>
+                    <div class="input-group admin-disabled">
+                        <label>Sampling Filter Mode</label>
+                        <select id="monitor-mode">
+                            <option value="all">Inspect All Traffic (Deep Packet Inspection)</option>
+                            <option value="secure">Filter Anomaly & Threat Vectors Only</option>
+                            <option value="drop">Trace Packet Loss / Drops Only</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Buffer Threshold</label>
+                        <input type="text" value="4096 Packets / sec (Hardware Accelerated)" readonly>
+                    </div>
+                    <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">
+                        Real-time kernel level interceptor monitoring socket state transitions in real time.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-devices" class="view-section">
+            <div class="container" style="grid-template-columns: 1.4fr 1fr;">
+                <div class="box">
+                    <h3>Connected Hardware Directory</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Device ID</th><th>MAC Address</th><th>Node Type</th><th>Status</th><th>Control Link</th></tr></thead>
+                            <tbody id="devices-table-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="box admin-only">
+                    <h3>Provision Edge Hardware Node</h3>
+                    <div class="input-group"><label>Device Host Name</label><input type="text" id="dev-name" placeholder="e.g., Edge-Router-Gamma"></div>
+                    <div class="input-group"><label>IP Allocation Address</label><input type="text" id="dev-ip" placeholder="e.g., 192.168.1.150"></div>
+                    <div class="input-group">
+                        <label>Hardware Node Architecture</label>
+                        <select id="dev-type">
+                            <option value="Switch">Managed Infrastructure Switch</option>
+                            <option value="Endpoint">Core Security Hardware Firewall</option>
+                            <option value="Client">Linux Distributed Dev Cluster Node</option>
+                        </select>
+                    </div>
+                    <button id="btn-add-device" style="width:100%; justify-content:center;">Register Node Into Directory</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-analytics" class="view-section">
+            <div class="container" style="grid-template-columns: 1fr;">
+                <div class="box">
+                    <h3>Real-Time Analytical Engine Metrics</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Metric Variable</th><th>Computation Value</th><th>Health Index</th><th>Optimization Action</th></tr></thead>
+                            <tbody>
+                                <tr>
+                                    <td>CPU Pipeline Instruction Pool</td>
+                                    <td>34.2% Operational Load</td>
+                                    <td><span class="badge badge-ok">Nominal</span></td>
+                                    <td><button class="secondary-btn btn-sm admin-only" onclick="triggerNotification('Instruction pipeline cache purged successfully.')">Purge Cache</button></td>
+                                </tr>
+                                <tr>
+                                    <td>System Memory Heap Allocation</td>
+                                    <td>6.8 GB / 16.0 GB Used</td>
+                                    <td><span class="badge badge-ok">Nominal</span></td>
+                                    <td><button class="secondary-btn btn-sm admin-only" onclick="triggerNotification('Memory blocks defragmented.')">Defrag Memory</button></td>
+                                </tr>
+                                <tr>
+                                    <td>Transmit Socket Dropped Frames</td>
+                                    <td>0.001% Loss</td>
+                                    <td><span class="badge badge-ok">Nominal</span></td>
+                                    <td><button class="secondary-btn btn-sm admin-only" onclick="triggerNotification('Sockets tuned for high bandwidth throughput.')">Tune Sockets</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-alerts" class="view-section">
+            <div class="container" style="grid-template-columns: 1fr;">
+                <div class="box">
+                    <h3>Dedicated Incident Control Log Storage</h3>
+                    <div class="alert-feed" id="dedicated-alerts-panel">
+                        </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-router-admin" class="view-section admin-only">
+            <div class="container" style="grid-template-columns: 1fr;">
+                <div class="box">
+                    <h3>
+                        <span class="box-title-text">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+                            Smart Gateway Discovery & Administration
+                        </span>
+                    </h3>
+                    <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px; max-width: 800px; line-height: 1.6;">
+                        Initiate an autonomous network sweep to identify the primary gateway router. 
+                        <i>Note: Client-side browser restrictions limit deep packet sweeps. This tool performs a heuristical WebRTC / Subnet simulation to determine local gateway hops and provisions a 1-click administrative redirect.</i>
+                    </p>
+                    
+                    <div class="ai-log-terminal" id="router-detect-terminal" style="height: 200px; margin-bottom: 20px;">
+                        <div class="ai-log"><span class="time">[-]</span> System ready. Awaiting scan command.</div>
+                    </div>
+
+                    <div class="btn-panel">
+                        <button id="btn-detect-gateway" onclick="startGatewayDetection()">Initiate Gateway Discovery Sweep</button>
+                        <button id="btn-connect-gateway" class="secondary-btn" style="display:none;" onclick="connectToGateway()"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-settings" class="view-section admin-only">
+            <div class="container" style="grid-template-columns: 1.2fr 1fr;">
+                <div class="box">
+                    <h3>Global Security & Identity Configuration</h3>
+                    <div class="input-group">
+                        <label>Cluster System Identifier Token</label>
+                        <input type="text" id="sys-identity" value="VisionX Core Matrix v4.2">
+                    </div>
+                    <div class="input-group">
+                        <label>Dynamic SHA-256 Key Rotation Strategy</label>
+                        <select>
+                            <option>Automated every 2 hours via Ring Pools</option>
+                            <option>Automated every 24 hours</option>
+                            <option>Manual Rotations Only</option>
+                        </select>
+                    </div>
+                    <button id="btn-save-settings">Commit Parameters To Matrix</button>
+                </div>
+                <div class="box">
+                    <h3>Engine Manifest Information</h3>
+                    <p style="font-size:13.5px; margin-bottom:10px; color:var(--text-muted);">Engine Version: <span style="color:white; font-family:'JetBrains Mono';">v4.12.91-Production</span></p>
+                    <p style="font-size:13.5px; margin-bottom:10px; color:var(--text-muted);">AI Agent Engine: <span style="color:var(--secondary); font-weight:bold;">Agent Nova (Autonomous Mode On)</span></p>
+                    <hr style="border:0; border-top:1px solid var(--card-border); margin:18px 0;">
+                    <button class="secondary-btn" style="color:var(--danger);" onclick="if(confirm('Reset all engine parameters to factory defaults?')) location.reload();">Reset Workspace State</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="floating-agent-widget">
+        <div class="floating-agent-popover" id="floating-agent-popover">
+            <div class="popover-header" style="padding:14px 18px; background:rgba(19, 29, 48, 0.9); border-bottom:1px solid var(--card-border); display:flex; align-items:center; justify-content:space-between;">
+                <span style="font-size:13px; font-weight:700; color:white; display:flex; align-items:center; gap:8px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    Agent Nova Assistant
+                </span>
+                <span style="cursor:pointer; color:var(--text-muted);" onclick="toggleFloatingAgent()">&times;</span>
+            </div>
+            
+            <div class="agent-chat-messages" id="floating-agent-chat">
+                <div class="chat-bubble agent">
+                    <div class="chat-bubble-header">Agent Nova</div>
+                    Ready to assist with real-time network intelligence!
+                </div>
+            </div>
+
+            <form class="agent-chat-input-area" id="floating-agent-form">
+                <input type="text" id="floating-agent-input" placeholder="Ask Agent Nova anything..." autocomplete="off">
+                <button type="submit" class="btn-sm">Send</button>
+            </form>
+        </div>
+
+        <div class="floating-agent-btn" onclick="toggleFloatingAgent()" title="Open Agent Nova AI Assistant">
+            <div class="pulse-ring"></div>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M12 2a10 10 0 0 1 7.54 16.59c-.44.5-.35 1.27.14 1.71a1.25 1.25 0 0 0 1.71-.14A12.5 12.5 0 1 0 2 12c0 1.2.18 2.4.52 3.53a1.25 1.25 0 0 0 2.4-.72A10 10 0 0 1 12 2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. ROLE AND PERMISSIONS MANAGEMENT ENGINE
+        // ==========================================
+        let currentUserRole = 'admin'; // Options: 'admin', 'guest'
+
+        function setUserRole(role) {
+            currentUserRole = role;
+            const body = document.body;
+            const btnAdmin = document.getElementById('btn-role-admin');
+            const btnGuest = document.getElementById('btn-role-guest');
+
+            if (role === 'admin') {
+                body.classList.remove('guest-mode');
+                body.classList.add('admin-mode');
+                btnAdmin.classList.add('active');
+                btnGuest.classList.remove('active');
+
+                document.getElementById('user-display-name').innerText = 'Admin Engineer';
+                document.getElementById('user-display-role').innerText = 'Senior Infra Matrix';
+                document.getElementById('user-display-avatar').innerText = 'VX';
+                logAgentTerminal("🔐 Role Elevation: Switched session mode to [ADMINISTRATOR]. Full controls granted.");
+            } else {
+                body.classList.remove('admin-mode');
+                body.classList.add('guest-mode');
+                btnGuest.classList.add('active');
+                btnAdmin.classList.remove('active');
+
+                document.getElementById('user-display-name').innerText = 'Guest Viewer';
+                document.getElementById('user-display-role').innerText = 'Read-Only Access';
+                document.getElementById('user-display-avatar').innerText = 'GT';
+                logAgentTerminal("🔒 Role Restricted: Switched session mode to [GUEST]. Write/Execute actions locked.");
+
+                // Redirect away from admin settings if active
+                const activeSection = document.querySelector('.view-section.active-view');
+                if (activeSection && (activeSection.id === 'view-settings' || activeSection.id === 'view-router-admin')) {
+                    switchToView('view-dashboard');
+                }
+            }
+
+            renderStateDependentUI();
+        }
+
+        // ==========================================
+        // 2. 3D CARD TILT & CURSOR LIGHT FOLLOWING
+        // ==========================================
+        const interactiveCards = document.querySelectorAll('.card, .box');
+
+        interactiveCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -5;
+                const rotateY = ((x - centerX) / centerX) * 5;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01, 1.01, 1.01)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+            });
+        });
+
+        // ==========================================
+        // 3. GLOBAL APPLICATION STATE MATRIX
+        // ==========================================
+        const State = {
+            networkHealth: 98.4,
+            connectedDevices: 147,
+            activeThreats: 2,
+            bandwidthLoad: 72.4,
+            autonomousHealing: true,
+            interceptorStreaming: true,
+            
+            nodesList: [
+                { id: 'ND-101', name: 'Core Gateway Router', ip: '192.168.1.1', status: 'Healthy', latency: '4 ms', x: 180, y: 150 },
+                { id: 'ND-102', name: 'Switch Trunk Alpha', ip: '192.168.1.2', status: 'Warning', latency: '42 ms', x: 380, y: 100 },
+                { id: 'ND-103', name: 'Perimeter Firewall Node', ip: '192.168.1.254', status: 'Healthy', latency: '2 ms', x: 380, y: 220 },
+                { id: 'ND-104', name: 'Access Point West Wing', ip: '192.168.1.30', status: 'Offline', latency: '---', x: 580, y: 160 }
+            ],
+
+            activeAlerts: [
+                { id: 1, text: '⚠ High latency burst rate (42ms) on Switch Trunk Alpha.', level: 'warning' },
+                { id: 2, text: '🚨 Access Point West Wing offline completely. Signal context dropped.', level: 'danger' }
+            ]
+        };
+
+        // --- NAVIGATION ROUTER ---
+        const menuItems = document.querySelectorAll('#sidebar-menu li');
+        const views = document.querySelectorAll('.view-section');
+        const navTitle = document.getElementById('navbar-title');
+
+        menuItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const targetView = this.getAttribute('data-target');
+                switchToView(targetView);
+            });
+        });
+
+        function switchToView(targetViewId) {
+            menuItems.forEach(i => i.classList.remove('active'));
+            views.forEach(v => v.classList.remove('active-view'));
+
+            const activeMenuItem = document.querySelector(`#sidebar-menu li[data-target="${targetViewId}"]`);
+            if (activeMenuItem) activeMenuItem.classList.add('active');
+
+            const targetElement = document.getElementById(targetViewId);
+            if (targetElement) {
+                targetElement.classList.add('active-view');
+                const titleText = activeMenuItem ? activeMenuItem.innerText.trim() : 'Dashboard';
+                navTitle.innerText = `VisionX - ${titleText}`;
+            }
+
+            renderStateDependentUI();
+            if(targetViewId === 'view-topology') initTopologyCanvas();
+        }
+
+        // --- UI SYNCHRONIZER ENGINE ---
+        function renderStateDependentUI() {
+            document.getElementById('metric-health').innerText = `${State.networkHealth.toFixed(1)}%`;
+            document.getElementById('metric-devices').innerText = `${State.connectedDevices} Nodes`;
+            document.getElementById('metric-issues').innerText = `${String(State.activeThreats).padStart(2, '0')} Threats`;
+            document.getElementById('metric-bandwidth').innerText = `${State.bandwidthLoad.toFixed(1)} GB/s`;
+
+            const dTableBody = document.getElementById('dashboard-table-body');
+            if (dTableBody) {
+                dTableBody.innerHTML = '';
+                State.nodesList.forEach((node) => {
+                    let badgeClass = 'badge-ok';
+                    if(node.status === 'Warning') badgeClass = 'badge-warning';
+                    if(node.status === 'Offline') badgeClass = 'badge-error';
+
+                    const actionButton = currentUserRole === 'admin' 
+                        ? `<button class="secondary-btn btn-sm" onclick="pingNode('${node.name}')">Ping</button>`
+                        : `<span style="font-size:11px; color:var(--text-subtle);">Read-only</span>`;
+
+                    dTableBody.innerHTML += `
+                        <tr>
+                            <td><b>${node.name}</b></td>
+                            <td><span style="font-family:'JetBrains Mono'; font-size:12px;">${node.ip}</span></td>
+                            <td><span class="badge ${badgeClass}">${node.status}</span></td>
+                            <td>${node.latency}</td>
+                            <td>${actionButton}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            const devTableBody = document.getElementById('devices-table-body');
+            if (devTableBody) {
+                devTableBody.innerHTML = '';
+                State.nodesList.forEach((node, idx) => {
+                    const actionButton = currentUserRole === 'admin' 
+                        ? `<button class="secondary-btn btn-sm" style="color:var(--danger);" onclick="removeDevice(${idx})">Deregister</button>`
+                        : `<span style="font-size:11px; color:var(--text-subtle);">Locked</span>`;
+
+                    devTableBody.innerHTML += `
+                        <tr>
+                            <td><b>${node.id}</b></td>
+                            <td><span style="font-family:'JetBrains Mono'; font-size:12px;">00:1A:2B:3C:4D:${idx}F</span></td>
+                            <td>${node.name}</td>
+                            <td><span class="badge ${node.status === 'Healthy' ? 'badge-ok' : 'badge-warning'}">${node.status}</span></td>
+                            <td>${actionButton}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            const dAlertFeed = document.getElementById('dashboard-alert-feed');
+            const dedicatedAlertPanel = document.getElementById('dedicated-alerts-panel');
+            
+            if (dAlertFeed) dAlertFeed.innerHTML = '';
+            if (dedicatedAlertPanel) dedicatedAlertPanel.innerHTML = '';
+
+            if (State.activeAlerts.length === 0) {
+                const emptyHTML = '<div style="color:var(--text-muted); font-size:13px; padding:10px;">Subnet clear. All active threat checks passing.</div>';
+                if (dAlertFeed) dAlertFeed.innerHTML = emptyHTML;
+                if (dedicatedAlertPanel) dedicatedAlertPanel.innerHTML = emptyHTML;
+            } else {
+                State.activeAlerts.forEach(alert => {
+                    const clearBtn = currentUserRole === 'admin'
+                        ? `<button class="clear-btn" onclick="dismissAlert(${alert.id})">Acknowledge & Clear</button>`
+                        : `<span style="font-size:11px; color:var(--text-subtle);">View-Only</span>`;
+
+                    const alertHTML = `
+                        <div class="alert-item ${alert.level === 'danger' ? 'danger' : ''}">
+                            <span>${alert.text}</span>
+                            ${clearBtn}
+                        </div>
+                    `;
+                    if (dAlertFeed) dAlertFeed.innerHTML += alertHTML;
+                    if (dedicatedAlertPanel) dedicatedAlertPanel.innerHTML += alertHTML;
+                });
+            }
+        }
+
+        // --- SMART ROUTER GATEWAY DETECTION MODULE ---
+        let detectedGatewayIP = '';
+
+        function startGatewayDetection() {
+            if (currentUserRole !== 'admin') return alert('Access Denied: Gateway discovery requires Admin privileges.');
+            
+            const btnConnect = document.getElementById('btn-connect-gateway');
+            const btnDetect = document.getElementById('btn-detect-gateway');
+            const term = document.getElementById('router-detect-terminal');
+            
+            btnDetect.disabled = true;
+            btnConnect.style.display = 'none';
+            term.innerHTML = '';
+
+            const simulatedScanLogs = [
+                "Initializing heuristic ARP routing sweep across local subnet...",
+                "Broadcasting connection packets to 255.255.255.255...",
+                "Analyzing routing tables, node latency, and TTL hops...",
+                "Identifying primary DHCP host within edge boundary...",
+                "Target acquired: Edge Gateway Router identified successfully."
+            ];
+
+            let delay = 0;
+            simulatedScanLogs.forEach((log, index) => {
+                setTimeout(() => {
+                    const timeStr = new Date().toLocaleTimeString().split(' ')[0];
+                    term.innerHTML += `<div class="ai-log"><span class="time">[${timeStr}]</span> ${log}</div>`;
+                    term.scrollTop = term.scrollHeight;
+                    
+                    if (index === simulatedScanLogs.length - 1) {
+                        // Using a common standard gateway IP for simulation.
+                        // In a real NodeJS/Electron environment, OS netstat would provide the real IP.
+                        detectedGatewayIP = '192.168.1.1'; 
+                        
+                        term.innerHTML += `<div class="ai-log" style="color:var(--success); font-weight:bold; margin-top:8px;">
+                                              <span class="time">[${timeStr}]</span> [SUCCESS] Target Gateway IP: ${detectedGatewayIP}
+                                           </div>`;
+                        term.scrollTop = term.scrollHeight;
+                        
+                        btnDetect.disabled = false;
+                        btnConnect.style.display = 'inline-flex';
+                        btnConnect.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg> 1-Click Connect (${detectedGatewayIP})`;
+                    }
+                }, delay);
+                delay += 750; // Delay for visual simulation effect
+            });
+        }
+
+        function connectToGateway() {
+            if(detectedGatewayIP) {
+                // Initiates connection in a new tab securely
+                window.open(`http://${detectedGatewayIP}`, '_blank', 'noopener,noreferrer');
+                logAgentTerminal(`Attempting secure redirect to router administration panel at ${detectedGatewayIP}...`);
+            }
+        }
+
+        // --- ACTIONS & SIMULATION LOGIC ---
+        function dismissAlert(id) {
+            if(currentUserRole !== 'admin') return alert('Access Denied: Guest Mode has limited permissions.');
+            State.activeAlerts = State.activeAlerts.filter(a => a.id !== id);
+            State.activeThreats = State.activeAlerts.length;
+            if(State.activeThreats === 0) State.networkHealth = 99.8;
+            renderStateDependentUI();
+            logAgentTerminal("Alert acknowledged and cleared from telemetry stack.");
+        }
+
+        function removeDevice(index) {
+            if(currentUserRole !== 'admin') return alert('Access Denied: Guest Mode has limited permissions.');
+            const removed = State.nodesList.splice(index, 1)[0];
+            State.connectedDevices = State.nodesList.length + 143;
+            renderStateDependentUI();
+            logAgentTerminal(`Device ${removed.name} deregistered from subnet topology.`);
+        }
+
+        function triggerManualScan() {
+            if(currentUserRole !== 'admin') return alert('Access Denied: Manual scanning requires Admin permissions.');
+            logAgentTerminal("🔍 Executing manual ARP subnet sweep...");
+            setTimeout(() => {
+                logAgentTerminal("✔ Subnet sweep completed. All active nodes responded within nominal parameters.");
+            }, 1200);
+        }
+
+        function pingNode(nodeName) {
+            logAgentTerminal(`📡 Sending ICMP echo requests to ${nodeName}...`);
+            setTimeout(() => {
+                logAgentTerminal(`✔ Echo reply from ${nodeName}: 64 bytes time=2.4ms TTL=58`);
+            }, 800);
+        }
+
+        function logAgentTerminal(message) {
+            const term = document.getElementById('ai-dashboard-terminal');
+            if(!term) return;
+            const timeStr = new Date().toLocaleTimeString().split(' ')[0];
+            const div = document.createElement('div');
+            div.className = 'ai-log';
+            div.innerHTML = `<span class="time">[${timeStr}]</span> <span>${message}</span>`;
+            term.appendChild(div);
+            term.scrollTop = term.scrollHeight;
+        }
+
+        function triggerNotification(msg) { 
+            if(currentUserRole !== 'admin') return alert('Access Denied: Feature locked in Guest mode.');
+            alert(msg); 
+        }
+
+        document.getElementById('toggle-autonomous-agent').addEventListener('change', function(e) {
+            State.autonomousHealing = e.target.checked;
+            document.getElementById('agent-status-text').innerText = State.autonomousHealing 
+                ? 'Real-time active telemetry engine attached.' 
+                : 'Autonomous healing standby mode.';
+            document.getElementById('agent-status-dot').style.background = State.autonomousHealing 
+                ? 'var(--success)' 
+                : 'var(--warning)';
+        });
+
+        // Periodic Autonomous Agent Inspection
+        setInterval(() => {
+            if(!State.autonomousHealing) return;
+            
+            if(State.activeAlerts.length > 0 && Math.random() > 0.6) {
+                const autoFixAlert = State.activeAlerts[0];
+                logAgentTerminal(`🤖 <b>Autonomous Agent Action:</b> Detected anomaly [${autoFixAlert.text}]. Executing automatic remediation script...`);
+                
+                setTimeout(() => {
+                    State.activeAlerts.shift();
+                    State.activeThreats = State.activeAlerts.length;
+                    State.networkHealth = Math.min(100, State.networkHealth + 1.2);
+                    if(State.nodesList[1] && State.nodesList[1].status === 'Warning') {
+                        State.nodesList[1].status = 'Healthy';
+                        State.nodesList[1].latency = '5 ms';
+                    }
+                    renderStateDependentUI();
+                    logAgentTerminal(`✔ <b>Self-Healing Completed:</b> Restored healthy state on cluster linecards.`);
+                }, 1800);
+            }
+        }, 8000);
+
+        // Add New Node
+        document.getElementById('btn-add-device').addEventListener('click', function() {
+            if(currentUserRole !== 'admin') return alert('Access Denied: Node provisioning requires Admin access.');
+            const name = document.getElementById('dev-name').value;
+            const ip = document.getElementById('dev-ip').value;
+            if(!name || !ip) return alert('Please enter valid host descriptor details.');
+
+            State.nodesList.push({
+                id: `ND-${Math.floor(Math.random()*800)+200}`,
+                name: name,
+                ip: ip,
+                status: 'Healthy',
+                latency: '3 ms',
+                x: Math.random()*500+100,
+                y: Math.random()*200+100
+            });
+            State.connectedDevices++;
+            document.getElementById('dev-name').value = '';
+            document.getElementById('dev-ip').value = '';
+            renderStateDependentUI();
+            logAgentTerminal(`Registered new hardware node: ${name} (${ip})`);
+        });
+
+        // Diagnostics Button Action
+        document.getElementById('btn-agent-full-diag').addEventListener('click', function() {
+            if(currentUserRole !== 'admin') return alert('Access Denied: Diagnostics execution requires Admin privileges.');
+            const btn = this;
+            btn.disabled = true;
+            logAgentTerminal("⏳ Executing complete VisionX system diagnostic...");
+            
+            setTimeout(() => logAgentTerminal("📊 Analyzing packet drop frequencies across edge interfaces..."), 800);
+            setTimeout(() => logAgentTerminal("🛡️ Validating firewall routing rule set integrity..."), 1600);
+            setTimeout(() => {
+                logAgentTerminal("✔ <b>Diagnostic Complete:</b> Infrastructure score 98.4%. Autonomous agents functioning normally.");
+                btn.disabled = false;
+            }, 2400);
+        });
+
+        // AI Agent Chat Handlers
+        function handleAgentMessage(inputElement, chatContainerId) {
+            const query = inputElement.value.trim();
+            if(!query) return;
+
+            appendChatBubble(chatContainerId, 'user', query);
+            inputElement.value = '';
+
+            setTimeout(() => {
+                let agentReply = processAgentNaturalLanguage(query);
+                appendChatBubble(chatContainerId, 'agent', agentReply);
+            }, 600);
+        }
+
+        function sendQuickAgentMsg(text) {
+            const input = document.getElementById('workspace-agent-input');
+            input.value = text;
+            document.getElementById('workspace-agent-form').dispatchEvent(new Event('submit'));
+        }
+
+        function appendChatBubble(containerId, sender, text) {
+            const container = document.getElementById(containerId);
+            if(!container) return;
+
+            const bubble = document.createElement('div');
+            bubble.className = `chat-bubble ${sender}`;
+            
+            if(sender === 'agent') {
+                bubble.innerHTML = `
+                    <div class="chat-bubble-header">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/></svg>
+                        Agent Nova
+                    </div>
+                    ${text}
+                `;
+            } else {
+                bubble.innerText = text;
+            }
+
+            container.appendChild(bubble);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function processAgentNaturalLanguage(q) {
+            const lower = q.toLowerCase();
+            
+            if(currentUserRole === 'guest' && (lower.includes('heal') || lower.includes('fix') || lower.includes('clear') || lower.includes('optimize'))) {
+                return `🔒 <b>Permission Denied:</b> Guest Mode users have read-only privileges. System modifications require switching to <b>Admin Mode</b>.`;
+            }
+
+            if(lower.includes('status') || lower.includes('health') || lower.includes('summary')) {
+                return `📊 <b>Current Infrastructure Summary:</b><br>- Network Integrity: <b>${State.networkHealth.toFixed(1)}%</b><br>- Connected Hardware: <b>${State.connectedDevices} Nodes</b><br>- Active Threat Alerts: <b>${State.activeThreats}</b><br>- Bandwidth Throughput: <b>${State.bandwidthLoad.toFixed(1)} GB/s</b>`;
+            }
+            if(lower.includes('heal') || lower.includes('fix') || lower.includes('clear')) {
+                State.activeAlerts = [];
+                State.activeThreats = 0;
+                State.networkHealth = 100;
+                State.nodesList.forEach(n => { if(n.status !== 'Healthy') { n.status = 'Healthy'; n.latency = '3 ms'; } });
+                renderStateDependentUI();
+                return `🛠️ <b>Autonomous Remediation Complete!</b> All alerts have been resolved and healthy network parameters restored.`;
+            }
+            if(lower.includes('threat') || lower.includes('ddos') || lower.includes('attack')) {
+                return `🛡️ <b>Threat Inspection Matrix:</b> Found ${State.activeThreats} active telemetry flags. Self-healing mode is active and isolating malicious ports automatically.`;
+            }
+            
+            return `⚡ Executed command analysis for <i>"${q}"</i>. System telemetry remains within nominal operating parameters.`;
+        }
+
+        document.getElementById('workspace-agent-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleAgentMessage(document.getElementById('workspace-agent-input'), 'workspace-agent-chat');
+        });
+
+        document.getElementById('floating-agent-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleAgentMessage(document.getElementById('floating-agent-input'), 'floating-agent-chat');
+        });
+
+        function toggleFloatingAgent() {
+            const popover = document.getElementById('floating-agent-popover');
+            popover.style.display = popover.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        // Incident Injector
+        document.getElementById('btn-inject-scenario').addEventListener('click', function() {
+            if(currentUserRole !== 'admin') return alert('Access Denied: Injecting simulation scenarios requires Admin privileges.');
+            const scenario = document.getElementById('agent-incident-select').value;
+            let scenarioText = "";
+            
+            if(scenario === 'ddos') scenarioText = "🚨 High Volume SYN Flood surge detected from 185.220.101.4";
+            else if(scenario === 'dns') scenarioText = "⚠ Primary Resolver DNS Query timeout threshold exceeded (>220ms)";
+            else if(scenario === 'jitter') scenarioText = "⚠ Optical Fiber linecard link jitter elevated at 84ms on Trunk-01";
+            else scenarioText = "🚨 Subnet MAC spoofing detected on Port 14 Edge Switch";
+
+            State.activeAlerts.push({ id: Date.now(), text: scenarioText, level: scenario.includes('ddos') || scenario.includes('unauthorized') ? 'danger' : 'warning' });
+            State.activeThreats = State.activeAlerts.length;
+            State.networkHealth = Math.max(82, State.networkHealth - 4.5);
+            renderStateDependentUI();
+
+            appendChatBubble('workspace-agent-chat', 'agent', `⚠️ <b>SCENARIO INJECTED:</b> ${scenarioText}. Initializing automated mitigation pipeline...`);
+            logAgentTerminal(`🚨 Scenario injected: ${scenarioText}`);
+        });
+
+        // --- CANVASES ---
+        let throughputData = Array(30).fill(70);
+        function initThroughputCanvas() {
+            const canvas = document.getElementById('throughputCanvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            function draw() {
+                canvas.width = canvas.parentElement.clientWidth - 48;
+                const width = canvas.width;
+                const height = canvas.height;
+
+                throughputData.shift();
+                const nextVal = Math.min(95, Math.max(40, throughputData[throughputData.length - 1] + (Math.random() * 12 - 6)));
+                throughputData.push(nextVal);
+                State.bandwidthLoad = nextVal;
+                document.getElementById('metric-bandwidth').innerText = `${nextVal.toFixed(1)} GB/s`;
+
+                ctx.clearRect(0, 0, width, height);
+
+                ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+                ctx.lineWidth = 1;
+                for(let y=0; y<height; y+=30) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(width, y);
+                    ctx.stroke();
+                }
+
+                ctx.beginPath();
+                const step = width / (throughputData.length - 1);
+                ctx.moveTo(0, height - (throughputData[0] / 100 * height));
+                for(let i = 1; i < throughputData.length; i++) {
+                    const x = i * step;
+                    const y = height - (throughputData[i] / 100 * height);
+                    ctx.lineTo(x, y);
+                }
+
+                const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+                ctx.strokeStyle = primaryColor;
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                ctx.lineTo(width, height);
+                ctx.lineTo(0, height);
+                ctx.closePath();
+                const gradient = ctx.createLinearGradient(0, 0, 0, height);
+                gradient.addColorStop(0, getComputedStyle(document.documentElement).getPropertyValue('--primary-glow').trim());
+                gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = gradient;
+                ctx.fill();
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function initTopologyCanvas() {
+            const canvas = document.getElementById('topologyCanvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let animationFrame;
+
+            function renderTopology() {
+                canvas.width = canvas.parentElement.clientWidth - 48;
+                const width = canvas.width;
+                const height = canvas.height;
+
+                ctx.clearRect(0, 0, width, height);
+
+                ctx.lineWidth = 2;
+                for(let i=0; i<State.nodesList.length; i++) {
+                    for(let j=i+1; j<State.nodesList.length; j++) {
+                        const n1 = State.nodesList[i];
+                        const n2 = State.nodesList[j];
+
+                        ctx.beginPath();
+                        ctx.strokeStyle = n1.status === 'Offline' || n2.status === 'Offline' ? 'rgba(239,68,68,0.2)' : 'rgba(139,92,246,0.3)';
+                        ctx.moveTo(n1.x, n1.y);
+                        ctx.lineTo(n2.x, n2.y);
+                        ctx.stroke();
+
+                        const time = Date.now() * 0.002;
+                        const packetX = n1.x + (n2.x - n1.x) * ((time + i) % 1);
+                        const packetY = n1.y + (n2.y - n1.y) * ((time + i) % 1);
+
+                        ctx.beginPath();
+                        ctx.arc(packetX, packetY, 3, 0, Math.PI * 2);
+                        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--secondary').trim();
+                        ctx.fill();
+                    }
+                }
+
+                State.nodesList.forEach(node => {
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, 16, 0, Math.PI * 2);
+                    ctx.fillStyle = node.status === 'Healthy' ? '#0b1329' : (node.status === 'Warning' ? '#291e0b' : '#290b0b');
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = node.status === 'Healthy' ? '#10b981' : (node.status === 'Warning' ? '#f59e0b' : '#ef4444');
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '12px Plus Jakarta Sans';
+                    ctx.fillText(node.name, node.x - 30, node.y + 32);
+                });
+
+                animationFrame = requestAnimationFrame(renderTopology);
+            }
+
+            cancelAnimationFrame(animationFrame);
+            renderTopology();
+        }
+
+        // Interceptor Stream
+        let packetCount = 8240;
+        setInterval(() => {
+            if(!State.interceptorStreaming) return;
+            const stream = document.getElementById('traffic-stream');
+            if(!stream) return;
+
+            packetCount++;
+            const protos = ['TCP_ACK', 'UDP_DATAGRAM', 'HTTPS_TLSv1.3', 'DNS_QUERY'];
+            const chosenProto = protos[Math.floor(Math.random() * protos.length)];
+            const hexSig = Math.floor(Math.random()*16777215).toString(16).toUpperCase();
+
+            const line = document.createElement('div');
+            line.innerHTML = `<span style="color:#64748b;">[PKT #${packetCount}]</span> INGRESS eth0 - SRC: 192.168.1.${Math.floor(Math.random()*250+1)} - PROTO: <b style="color:var(--secondary)">${chosenProto}</b> - SIG: 0x${hexSig}`;
+            
+            stream.appendChild(line);
+            if(stream.childNodes.length > 16) stream.removeChild(stream.firstChild);
+            stream.scrollTop = stream.scrollHeight;
+        }, 350);
+
+        document.getElementById('btn-toggle-traffic').addEventListener('click', function() {
+            State.interceptorStreaming = !State.interceptorStreaming;
+            this.innerText = State.interceptorStreaming ? 'Pause Interceptor Stream' : 'Resume Interceptor Stream';
+        });
+
+        document.getElementById('btn-clear-traffic').addEventListener('click', function() {
+            document.getElementById('traffic-stream').innerHTML = '<div style="color:var(--text-muted)">Buffer flushed. Awaiting next telemetry stream...</div>';
+        });
+
+        document.getElementById('btn-save-settings').addEventListener('click', function() {
+            if(currentUserRole !== 'admin') return alert('Access Denied: Admin level permissions required.');
+            alert('Security settings and encryption tokens committed to VisionX cluster state.');
+        });
+
+        // INITIALIZATION
+        window.addEventListener('load', () => {
+            renderStateDependentUI();
+            initThroughputCanvas();
+        });
+    </script>
+</body>
+</html>
